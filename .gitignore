@@ -1,0 +1,33 @@
+
+# AWS credentials and private keys
+*.pem
+*.ppk
+.aws/
+credentials
+config
+
+# Environment variables and secrets
+.env
+.env.*
+secrets/
+*.secret
+
+# Temporary and log files
+*.log
+*.tmp
+*.bak
+*.swp
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and IDE files
+.vscode/
+.idea/
+
+# Terraform state (if IaC is introduced later)
+*.tfstate
+*.tfstate.*
+.terraform/
