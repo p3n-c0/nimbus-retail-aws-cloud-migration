@@ -1,4 +1,4 @@
-# Nimbus Retail Group — AWS Cloud Infrastructure Design, Deployment & Migration Strategy
+# Nimbus Retail Group: AWS Cloud Infrastructure Design, Deployment & Migration Strategy
 
 **A practical AWS cloud infrastructure project combining hands-on deployment, target architecture design, and cloud migration planning.**
 
