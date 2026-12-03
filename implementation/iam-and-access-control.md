@@ -1,108 +1,153 @@
-# AWS IAM and Access Control
+# AWS IAM and Access Control Implementation
 
 ## 1. Overview
 
-AWS Identity and Access Management (IAM) provides the mechanisms used to manage identities and permissions within an AWS account.
+This document records the Identity and Access Management (IAM) configuration demonstrated during the Nimbus Retail Group AWS cloud migration prototype.
 
-For Nimbus Retail Group, IAM is an essential part of the proposed security architecture because cloud resources, administrators, and applications require controlled access.
+AWS Identity and Access Management enables administrators to manage access to AWS services and resources through users, groups, roles, and policies. The prototype included an IAM administrative user, IAM roles visible in the account, Multi-Factor Authentication (MFA) for the root user, and an IAM role provided to an Amazon Linux EC2 instance.
 
-The objective is to ensure that identities receive only the permissions necessary to perform their assigned responsibilities.
+**Implementation status:** Partially implemented and evidenced. The available evidence confirms selected IAM resources and root-account MFA, but does not establish a complete least-privilege access-control design.
 
-**Implementation status: Pending configuration verification.**
+## 2. Implementation Objectives
 
-The project documentation identifies IAM as part of the solution. However, the specific users, groups, roles, policies, and authentication controls configured during the prototype must be verified before they are recorded as completed implementation work.
+The IAM work was intended to demonstrate how access to AWS resources could be managed centrally and how identities could be used to control access to cloud services.
 
-## 2. IAM Objectives
+The objectives were to:
 
-The IAM design aims to:
+- Use an IAM user for administrative access rather than relying on the root user for routine administration.
+- Establish IAM roles for AWS resource access.
+- Associate an IAM role with an Amazon Linux EC2 instance.
+- Enable MFA for the AWS root user.
+- Demonstrate the use of AWS identity controls as part of the proposed cloud-security approach.
 
-- Restrict access to authorised identities.
-- Apply least-privilege permissions.
-- Separate administrative and application permissions.
-- Avoid unnecessary use of long-term credentials.
-- Improve accountability for AWS resource access.
-- Support secure administration of the cloud environment.
+## 3. Configuration and Implementation
 
-## 3. Proposed IAM Components
+### 3.1 IAM Administrative User
 
-| Component | Purpose |
+An IAM user with administrative permissions was created and used for the prototype's AWS administration activities.
+
+This separated routine project administration from the root account. The project report identifies the IAM user as having administrator permissions.
+
+Administrative access is highly privileged. In a production environment, it should be restricted to authorised personnel and protected with strong authentication controls.
+
+The available screenshot shows one IAM user in the account dashboard. It does not expose enough policy detail to establish the full permission scope or prove that access was restricted according to least privilege.
+
+### 3.2 IAM Roles
+
+The IAM dashboard screenshot displays four roles in the AWS account.
+
+The project report also records that an IAM role was provided to an Amazon Linux EC2 instance. This demonstrates the use of an instance role to provide an AWS identity to an EC2 workload.
+
+An EC2 instance role can allow applications or processes running on the instance to obtain temporary credentials for authorised AWS API operations without embedding long-term access keys in application files.
+
+The evidence confirms that an instance role was used, but does not provide the role's complete trust policy, attached permissions, or the exact AWS actions it allowed. Those details should not be inferred or invented in this portfolio.
+
+### 3.3 Multi-Factor Authentication
+
+MFA was enabled for the AWS root user.
+
+MFA adds an authentication factor beyond the account password and is an important protective measure for highly privileged accounts.
+
+The IAM dashboard screenshot in the project report displays the root user's MFA status as enabled.
+
+The report does not establish that MFA was enabled for the IAM administrative user. The portfolio should therefore make the narrower, evidenced statement that **root-account MFA was enabled**.
+
+### 3.4 IAM Dashboard Evidence
+
+The IAM dashboard screenshot included in the report displays:
+
+- One IAM user.
+- Four IAM roles.
+- Root-user MFA enabled.
+- A security recommendation relating to the administrative user's access keys.
+
+The dashboard provides a useful overview of the account's IAM resources. It is not a substitute for reviewing individual IAM policies, role trust relationships, or access-analysis results.
+
+## 4. Evidence
+
+The primary evidence is Figure 5 in the project report.
+
+| Evidence item | What it demonstrates |
 |---|---|
-| IAM users | Individual identities where account-level user credentials are required. |
-| IAM groups | Organise users with similar responsibilities. |
-| IAM roles | Provide temporary permissions to trusted identities and AWS services. |
-| IAM policies | Define permitted and denied actions on AWS resources. |
-| Multi-factor authentication | Add an additional authentication factor for privileged access. |
+| IAM dashboard user count | One IAM user is displayed |
+| IAM dashboard role count | Four IAM roles are displayed |
+| Root-user MFA status | MFA is enabled for the root user |
+| Project implementation description | An IAM role was provided to an Amazon Linux EC2 instance |
+| Administrative-user description | An IAM user with administrator permissions was created |
 
-The presence and configuration of each component must be confirmed from the AWS account.
+Suggested repository location:
 
-## 4. Access-Control Principles
+`evidence/iam/iam-dashboard-redacted.png`
 
-### 4.1 Least Privilege
+If additional screenshots are available, useful supporting evidence would include:
 
-Permissions should be limited to the actions and resources required for a specific task.
+- The IAM role details page showing the role associated with the EC2 instance.
+- The EC2 instance's security or IAM role details showing the attached instance profile.
+- The role's trust relationship.
+- The role's permissions policies.
+- The administrative user's permissions configuration.
+- The root-account MFA configuration page.
 
-For example, an application component that needs to retrieve objects from an S3 bucket should not automatically receive broad administrative permissions across the AWS account.
+Do not publish access keys, secret keys, passwords, MFA recovery information, session tokens, or other authentication material.
 
-### 4.2 Role-Based Access
+## 5. Security Assessment and Recommendations
 
-Where appropriate, IAM roles should be used to grant temporary permissions to AWS services and workloads.
+The prototype demonstrates basic identity separation, role-based access concepts, an EC2 instance role, and root-account MFA.
 
-For EC2 applications, an instance profile can provide access to an associated IAM role without embedding long-term access keys in application code or configuration files.
+For a production environment, Nimbus Retail Group should adopt a more comprehensive IAM governance model.
 
-### 4.3 Administrative Access
+Recommended controls include:
 
-Privileged access should be restricted to authorised administrators.
+### 5.1 Least-Privilege Permissions
 
-The organisation should review administrative permissions regularly and enable MFA for privileged human identities where supported.
+Each user, role, and service should receive only the permissions required to perform its assigned functions.
 
-### 4.4 Credential Protection
+The current evidence does not prove that the prototype's administrative permissions or role policies follow least privilege. A policy review is required before making that claim.
 
-Access keys, passwords, private keys, and other authentication secrets must not be committed to source control.
+### 5.2 Privileged Account Protection
 
-Credentials should be rotated or revoked when exposure is suspected or access is no longer required.
+Privileged accounts should use MFA and be restricted to authorised administrators. Root-account credentials should be reserved for tasks that specifically require root access.
 
-## 5. Verification Procedure
+MFA should also be enforced for the IAM administrative identity or, where adopted, the organisation's federated identity provider.
 
-Review the AWS IAM console and record the actual configuration.
+### 5.3 Workload Identity
 
-1. Open IAM in the AWS Management Console.
-2. Review the Users section, if IAM users are used.
-3. Inspect relevant groups and their attached policies.
-4. Review Roles and identify any roles assigned to EC2 instances.
-5. Inspect the permissions attached to relevant policies.
-6. Review MFA configuration for privileged human identities.
-7. Review access-key status without copying or publishing secret values.
-8. Confirm whether EC2 instances use instance profiles and associated roles.
+Applications hosted on EC2 should use appropriately scoped IAM roles rather than embedded long-term access keys.
 
-Do not include secret access keys, passwords, MFA recovery codes, or private credentials in screenshots or repository files.
+The permissions attached to an instance role should be reviewed to ensure that compromise of one workload does not provide unnecessary access to unrelated resources.
 
-## 6. Evidence Requirements
+### 5.4 Credential and Access Review
 
-| Evidence | What it demonstrates |
-|---|---|
-| IAM identity overview | Configured identities, with sensitive details redacted |
-| Policy summary | Permissions attached to relevant identities |
-| Role configuration | Role purpose and trusted entity |
-| EC2 instance profile | Whether an instance is assigned an IAM role |
-| MFA configuration | MFA status for relevant privileged identities |
+The organisation should periodically review:
 
-Screenshots should avoid exposing account identifiers and unnecessary personal information.
+- IAM users and their access requirements.
+- Access keys and credential age.
+- Role trust policies.
+- Attached managed and inline policies.
+- Unused permissions.
+- Privileged access assignments.
 
-## 7. Production Recommendations
+### 5.5 Centralised Identity Governance
 
-For the proposed production environment, Nimbus Retail Group should:
+For a larger production environment, Nimbus Retail Group should evaluate centralised identity management and federation to improve account governance and reduce reliance on individually managed IAM users.
 
-- Apply least-privilege permissions.
-- Prefer IAM roles and temporary credentials for workloads.
-- Protect privileged identities with MFA.
-- Avoid using the root account for routine administration.
-- Review policies and permissions periodically.
-- Remove unused identities and credentials.
-- Monitor relevant IAM and account changes through CloudTrail.
-- Use a centralised identity approach where organisational requirements justify it.
+These are recommendations for the proposed production environment, not claims that these controls were fully implemented in the prototype.
 
-## 8. Implementation Conclusion
+## 6. Implementation Limitations
 
-IAM is a core part of the proposed Nimbus Retail Group security architecture.
+The available project evidence does not establish:
 
-The prototype documentation will be updated to identify the IAM identities and controls actually configured once they have been verified. Until then, the specific IAM implementation should not be represented as a validated prototype result.
+- The full permission policies attached to the IAM user or roles.
+- Whether all four roles were created specifically for this project.
+- Whether the administrative IAM user had MFA enabled.
+- Whether a formal least-privilege review was completed.
+- Whether unused permissions or access paths were assessed.
+- Whether a centralised identity provider or federation was configured.
+
+The portfolio should therefore describe the work as an IAM configuration demonstration, not a completed enterprise identity-governance implementation.
+
+## 7. Outcome
+
+The prototype demonstrates the use of an IAM administrative identity, IAM roles, an EC2 instance role, and MFA for the root account. These activities provide practical evidence of AWS identity and access-management concepts used in the Nimbus Retail Group migration proposal.
+
+A production deployment would require further validation of permissions, stronger privileged-access governance, and documented least-privilege controls.
