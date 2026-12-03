@@ -1,108 +1,125 @@
-# Amazon S3 Storage Implementation
+# Monitoring and Auditing – Proposed Production Controls
 
 ## 1. Overview
 
-This document records the Amazon Simple Storage Service (Amazon S3) component implemented during the Nimbus Retail Group AWS cloud migration prototype.
+This document describes the monitoring and auditing controls proposed for the Nimbus Retail Group AWS target architecture.
 
-The prototype used Amazon S3 to demonstrate cloud-based object storage and selected data-protection features. The implementation included creating an S3 bucket, uploading objects, enabling bucket versioning, and configuring default server-side encryption using Amazon S3-managed encryption keys (SSE-S3).
+Amazon CloudWatch and AWS CloudTrail are included in the migration design to support operational visibility, performance monitoring, security investigation, and accountability.
 
-**Implementation status:** Implemented and evidenced in the project report.
+**Implementation status:** Proposed; configuration not evidenced in the prototype report.
 
-## 2. Implementation Objectives
+The project report discusses CloudWatch and CloudTrail as recommended services. However, the available implementation evidence does not show a configured CloudWatch dashboard, alarm, log group, CloudTrail trail, or event-history configuration. These services must therefore be documented as proposed production controls rather than completed prototype deployments.
 
-The S3 implementation was intended to demonstrate how Nimbus Retail Group could:
+## 2. Objectives
 
-- Store business-related files as objects in AWS.
-- Make use of managed cloud storage rather than relying exclusively on local storage.
-- Apply encryption at rest to newly stored objects by default.
-- Retain object versions to support recovery from certain accidental changes or deletions.
-- Establish a foundation for a more comprehensive production storage strategy.
+The proposed monitoring and auditing approach is intended to help Nimbus Retail Group:
 
-## 3. Configuration and Implementation
+- Monitor the health and performance of AWS resources.
+- Observe resource utilisation and identify abnormal behaviour.
+- Detect operational issues before they cause extended service disruption.
+- Maintain records of relevant AWS account activity and API calls.
+- Support security investigations and change accountability.
+- Improve operational visibility and incident response.
 
-### 3.1 S3 Bucket Creation
+## 3. Proposed AWS Services
 
-An S3 bucket was created through the AWS Management Console for the Nimbus Retail Group prototype.
+### 3.1 Amazon CloudWatch
 
-The bucket provided the storage container for the demonstration objects. Four objects were visible in the S3 console screenshot included in the project report.
+Amazon CloudWatch is proposed as the primary monitoring service for the AWS environment.
 
-The portfolio repository should not expose the actual bucket name if it contains identifying information about the AWS account or environment. Use a generic reference such as `nimbus-retail-prototype-bucket` in explanatory examples rather than publishing an unredacted identifier.
+It can collect and present metrics from supported AWS services and workloads. Administrators can use these metrics to monitor resource utilisation, identify performance trends, and configure alarms when defined thresholds or conditions are met.
 
-### 3.2 Object Upload
+For the proposed Nimbus Retail Group environment, CloudWatch could be used to monitor:
 
-Four demonstration objects were uploaded to the bucket. The console screenshot shows the objects in the bucket's object listing.
+- EC2 CPU utilisation and instance status.
+- Application Load Balancer request and target-health metrics.
+- RDS database performance and available storage.
+- Auto Scaling activity and capacity changes.
+- Relevant application and system logs where log collection is configured.
 
-This demonstrates the basic object-storage workflow: creating a bucket and uploading files for storage in AWS.
+CloudWatch dashboards could provide administrators with a consolidated view of infrastructure health. Alarms could notify operational personnel when selected conditions require investigation.
 
-The uploaded demonstration objects should not be described as a production dataset or as evidence of a complete business-data migration. The prototype demonstrates the storage mechanism, not a full migration of Nimbus Retail Group's operational data.
+These are proposed monitoring capabilities. The prototype report does not demonstrate that these dashboards, metrics configurations, alarms, or log integrations were created.
 
-### 3.3 Server-Side Encryption
+### 3.2 AWS CloudTrail
 
-Default server-side encryption was enabled for the bucket using **SSE-S3**.
+AWS CloudTrail is proposed to provide visibility into AWS account activity and API events.
 
-SSE-S3 uses Amazon S3-managed encryption keys to encrypt objects at rest. The S3 console screenshot shows the default encryption configuration as server-side encryption with Amazon S3 managed keys.
+CloudTrail records supported account and service activity, helping administrators understand which identities performed particular actions and when those actions occurred.
 
-The screenshot also shows the S3 Bucket Key setting as enabled. This is a feature associated with SSE-KMS requests; its presence in the console should not be interpreted as evidence that the bucket uses a customer-managed AWS KMS key. The encryption type shown in the screenshot is SSE-S3.
+For Nimbus Retail Group, CloudTrail could support:
 
-The implementation therefore demonstrates default S3-managed server-side encryption, not a customer-managed key-management design.
+- Reviewing changes to AWS resources.
+- Investigating suspicious or unexpected API activity.
+- Supporting security incident investigations.
+- Improving accountability for administrative actions.
+- Providing an audit record for governance and compliance activities.
 
-### 3.4 Bucket Versioning
+For production use, the organisation should define an appropriate event-logging strategy, protect access to audit records, and establish suitable retention and review procedures.
 
-Bucket versioning was enabled. The S3 object listing displays the **Show versions** control and version identifiers for the listed objects.
+The prototype report does not provide evidence of a configured CloudTrail trail or a tested audit-log retrieval process.
 
-Versioning allows S3 to retain multiple variants of an object under the same object key. This can support recovery from certain accidental overwrites or deletions, subject to the bucket's versioning state and the applicable delete-marker and retention behaviour.
+## 4. Proposed Monitoring and Auditing Approach
 
-The project evidence demonstrates that object versions are visible. It does not document a complete recovery exercise, retention policy, or lifecycle configuration.
+The following approach is recommended for the production target environment:
 
-## 4. Evidence
+| Area | Proposed control | Intended purpose |
+|---|---|---|
+| Compute | CloudWatch EC2 metrics | Monitor instance health and resource utilisation |
+| Application | CloudWatch application and system logs, where configured | Support troubleshooting and application-level investigation |
+| Load balancing | CloudWatch ALB metrics | Observe request patterns and target health |
+| Database | CloudWatch RDS metrics | Monitor database performance and resource conditions |
+| Infrastructure activity | AWS CloudTrail | Record supported account and API activity |
+| Operational response | CloudWatch alarms and notification integration | Alert administrators to defined operational conditions |
+| Audit protection | Restricted access and suitable retention for audit records | Protect records and support later investigation |
 
-The primary evidence is the S3 console screenshot included as Figure 4 in the project report.
+The exact metrics, thresholds, log sources, notification destinations, and retention periods should be established during production implementation. They should be based on business requirements and operational risk rather than assumed values.
 
-It supports the following observations:
+## 5. Security and Governance Considerations
 
-| Evidence item | What it demonstrates |
-|---|---|
-| S3 bucket object listing | A bucket exists and contains four uploaded objects |
-| Visible version identifiers | Object versions are displayed |
-| Default encryption panel | SSE-S3 is configured as the default encryption method |
-| Bucket Key setting | The console displays Bucket Key as enabled |
+Monitoring and audit services are valuable only when their configuration and records are appropriately protected.
 
-Before publishing the screenshot to GitHub, review and redact account identifiers, bucket names, object names, public URLs, and any other information that could expose the AWS environment.
+The production design should consider:
 
-Suggested repository location:
+- Restricting access to monitoring dashboards and log data.
+- Applying least-privilege permissions to monitoring and auditing roles.
+- Protecting CloudTrail log storage against unauthorised modification or deletion.
+- Establishing suitable log retention and review procedures.
+- Defining alert ownership and escalation processes.
+- Reviewing monitoring coverage as new AWS resources are introduced.
+- Avoiding unnecessary collection of sensitive information in application logs.
 
-`evidence/s3/s3-bucket-configuration-redacted.png`
+Monitoring and auditing should form part of the organisation's wider security and incident-response processes. Merely enabling a service does not establish that alerts are effective or that security events will be detected.
 
-## 5. Security and Operational Considerations
+## 6. Cost Considerations
 
-The prototype demonstrates two useful storage-protection controls: encryption at rest and object versioning.
+CloudWatch and CloudTrail usage can be subject to service-specific pricing, usage levels, and configuration choices.
 
-These controls should form part of a broader production storage-security strategy. For a production deployment, Nimbus Retail Group should also assess:
+The project report's cost estimate lists CloudWatch and CloudTrail at USD 0.00 per month. This should be treated as an assumption within the submitted estimate, not a guarantee that all monitoring and auditing activity will remain free.
 
-- S3 Block Public Access settings.
-- Bucket policies and access permissions.
-- IAM policies governing access to stored objects.
-- Whether sensitive data requires additional encryption or key-management controls.
-- S3 Lifecycle policies for managing older object versions and storage costs.
-- Backup, retention, and recovery requirements.
-- Logging and monitoring of relevant data-access activity.
+Before production deployment, Nimbus Retail Group should review the current AWS pricing for the selected metrics, alarms, log ingestion, storage, trail configuration, and any related data-processing features.
 
-These additional controls are recommendations for the target environment. They should not be represented as implemented unless configuration evidence is collected.
+Monitoring coverage should be designed to meet operational and security requirements while avoiding unnecessary metric, log, and retention costs.
 
-## 6. Implementation Limitations
+## 7. Implementation Status and Evidence Gap
 
-The prototype was designed to demonstrate core S3 functionality rather than provide a complete production storage platform.
+The project report recommends CloudWatch for infrastructure and system-health monitoring and CloudTrail for recording account activity and API calls.
 
-The available evidence does not establish that:
+However, the report does not include configuration screenshots or test results demonstrating that either service was deployed and operational in the prototype.
 
-- A formal S3 Lifecycle policy was configured.
-- A customer-managed AWS KMS key was created or used.
-- A complete backup and recovery procedure was tested.
-- A production bucket policy or comprehensive access-control model was implemented.
-- All organisational data was migrated into S3.
+Accordingly, this repository does not claim that:
 
-These items remain areas for further design, verification, or implementation.
+- A CloudWatch dashboard was created.
+- CloudWatch alarms were configured or tested.
+- EC2, RDS, or application logs were integrated with CloudWatch.
+- A CloudTrail trail was created or configured.
+- CloudTrail log delivery or retention was tested.
+- An alerting or incident-escalation workflow was implemented.
 
-## 7. Outcome
+These items remain proposed production work and should be updated only when supported by implementation evidence.
 
-The S3 component successfully demonstrates cloud object storage, the upload of demonstration files, default SSE-S3 encryption, and object versioning. It provides practical evidence of the storage capabilities considered in the Nimbus Retail Group migration proposal while leaving more advanced production controls clearly identified as future work.
+## 8. Outcome
+
+CloudWatch and CloudTrail form part of the proposed operational-monitoring and auditing design for Nimbus Retail Group. They are intended to improve infrastructure visibility, support troubleshooting, and provide an auditable record of relevant AWS activity.
+
+Although these controls were not evidenced as configured in the prototype, documenting them establishes how monitoring and accountability would be addressed in a future production deployment.
