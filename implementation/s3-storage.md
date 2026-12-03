@@ -1,113 +1,108 @@
-# Amazon S3 Storage Configuration
+# Amazon S3 Storage Implementation
 
 ## 1. Overview
 
-Amazon Simple Storage Service (Amazon S3) is included in the Nimbus Retail Group cloud solution to provide scalable object storage.
+This document records the Amazon Simple Storage Service (Amazon S3) component implemented during the Nimbus Retail Group AWS cloud migration prototype.
 
-The proposed use cases include storing application assets, uploaded files, backups, and other unstructured data that should not be stored directly on application server disks.
+The prototype used Amazon S3 to demonstrate cloud-based object storage and selected data-protection features. The implementation included creating an S3 bucket, uploading objects, enabling bucket versioning, and configuring default server-side encryption using Amazon S3-managed encryption keys (SSE-S3).
 
-This document defines the intended S3 configuration and the evidence required to establish its implementation status.
+**Implementation status:** Implemented and evidenced in the project report.
 
-**Implementation status: Pending configuration verification.**
+## 2. Implementation Objectives
 
-The project report describes S3 storage with encryption and versioning. The exact bucket configuration and successful validation evidence must be confirmed before these features are presented as completed prototype work.
+The S3 implementation was intended to demonstrate how Nimbus Retail Group could:
 
-## 2. Objectives
+- Store business-related files as objects in AWS.
+- Make use of managed cloud storage rather than relying exclusively on local storage.
+- Apply encryption at rest to newly stored objects by default.
+- Retain object versions to support recovery from certain accidental changes or deletions.
+- Establish a foundation for a more comprehensive production storage strategy.
 
-The S3 storage design aims to:
+## 3. Configuration and Implementation
 
-- Provide scalable object storage.
-- Protect stored data against unauthorised access.
-- Support encryption at rest.
-- Provide version recovery where required.
-- Establish suitable data retention and lifecycle practices.
-- Integrate storage access with controlled AWS identities and permissions.
+### 3.1 S3 Bucket Creation
 
-## 3. Proposed Configuration
+An S3 bucket was created through the AWS Management Console for the Nimbus Retail Group prototype.
 
-| Configuration | Intended setting | Verification required |
-|---|---|---|
-| S3 bucket | Dedicated Nimbus project bucket | Confirm bucket exists |
-| Public access | Block public access unless explicitly required | Inspect bucket settings |
-| Encryption | Server-side encryption enabled | Inspect default encryption |
-| Versioning | Enabled where recovery requirements justify it | Inspect versioning status |
-| Access control | Restricted IAM and bucket policies | Review effective permissions |
-| Lifecycle | Policies based on data retention needs | Inspect lifecycle rules |
+The bucket provided the storage container for the demonstration objects. Four objects were visible in the S3 console screenshot included in the project report.
 
-The bucket name, AWS region, encryption method, and versioning status should be recorded from the actual configuration.
+The portfolio repository should not expose the actual bucket name if it contains identifying information about the AWS account or environment. Use a generic reference such as `nimbus-retail-prototype-bucket` in explanatory examples rather than publishing an unredacted identifier.
 
-## 4. Security Configuration
+### 3.2 Object Upload
 
-### 4.1 Block Public Access
+Four demonstration objects were uploaded to the bucket. The console screenshot shows the objects in the bucket's object listing.
 
-S3 Block Public Access should be enabled to reduce the risk of accidental public exposure.
+This demonstrates the basic object-storage workflow: creating a bucket and uploading files for storage in AWS.
 
-Public access should only be introduced where there is a clearly justified application requirement and an appropriate security review.
+The uploaded demonstration objects should not be described as a production dataset or as evidence of a complete business-data migration. The prototype demonstrates the storage mechanism, not a full migration of Nimbus Retail Group's operational data.
 
-### 4.2 Encryption at Rest
+### 3.3 Server-Side Encryption
 
-Server-side encryption should be enabled to protect stored objects.
+Default server-side encryption was enabled for the bucket using **SSE-S3**.
 
-The selected encryption method should be documented accurately from the bucket's configuration. Do not claim customer-managed AWS KMS encryption unless a suitable KMS key was actually configured.
+SSE-S3 uses Amazon S3-managed encryption keys to encrypt objects at rest. The S3 console screenshot shows the default encryption configuration as server-side encryption with Amazon S3 managed keys.
 
-### 4.3 Versioning
+The screenshot also shows the S3 Bucket Key setting as enabled. This is a feature associated with SSE-KMS requests; its presence in the console should not be interpreted as evidence that the bucket uses a customer-managed AWS KMS key. The encryption type shown in the screenshot is SSE-S3.
 
-S3 Versioning can preserve multiple versions of an object, allowing recovery from certain accidental overwrites or deletions.
+The implementation therefore demonstrates default S3-managed server-side encryption, not a customer-managed key-management design.
 
-If enabled, the configuration and a successful version-recovery test should be recorded.
+### 3.4 Bucket Versioning
 
-Versioning is not a complete backup strategy. Retention, deletion protection, and recovery arrangements must also be considered.
+Bucket versioning was enabled. The S3 object listing displays the **Show versions** control and version identifiers for the listed objects.
 
-### 4.4 Access Control
+Versioning allows S3 to retain multiple variants of an object under the same object key. This can support recovery from certain accidental overwrites or deletions, subject to the bucket's versioning state and the applicable delete-marker and retention behaviour.
 
-Access to the bucket should be restricted through suitable IAM permissions and, where necessary, bucket policies.
+The project evidence demonstrates that object versions are visible. It does not document a complete recovery exercise, retention policy, or lifecycle configuration.
 
-Application resources should use IAM roles rather than embedding long-term access keys in application files.
+## 4. Evidence
 
-## 5. Verification Procedure
+The primary evidence is the S3 console screenshot included as Figure 4 in the project report.
 
-Use the AWS Management Console to verify:
+It supports the following observations:
 
-1. Open Amazon S3.
-2. Locate the project bucket.
-3. Review the bucket's Properties tab.
-4. Confirm the default encryption configuration.
-5. Inspect the versioning setting.
-6. Review Block Public Access settings.
-7. Inspect bucket policies and permissions.
-8. Review lifecycle rules, if configured.
-
-Record only the settings that are actually present.
-
-## 6. Evidence Requirements
-
-The following evidence should be collected if the corresponding features are configured:
-
-| Evidence | What it demonstrates |
+| Evidence item | What it demonstrates |
 |---|---|
-| Bucket overview | Bucket existence and region |
-| Encryption settings | Encryption configuration |
-| Versioning settings | Versioning state |
-| Block Public Access | Public-access protection |
-| Lifecycle configuration | Object retention and transition rules |
-| Object upload | Successful object storage operation |
+| S3 bucket object listing | A bucket exists and contains four uploaded objects |
+| Visible version identifiers | Object versions are displayed |
+| Default encryption panel | SSE-S3 is configured as the default encryption method |
+| Bucket Key setting | The console displays Bucket Key as enabled |
 
-Screenshots should be redacted to remove sensitive account and resource information.
+Before publishing the screenshot to GitHub, review and redact account identifiers, bucket names, object names, public URLs, and any other information that could expose the AWS environment.
 
-## 7. Production Recommendations
+Suggested repository location:
 
-For production use, Nimbus Retail Group should consider:
+`evidence/s3/s3-bucket-configuration-redacted.png`
 
-- Enabling Block Public Access by default.
-- Enforcing encryption for stored objects.
-- Applying least-privilege bucket access.
-- Enabling versioning where appropriate.
-- Defining retention and lifecycle policies.
-- Monitoring access and configuration changes.
-- Protecting backup and recovery data against accidental deletion.
+## 5. Security and Operational Considerations
 
-## 8. Implementation Conclusion
+The prototype demonstrates two useful storage-protection controls: encryption at rest and object versioning.
 
-Amazon S3 forms part of the proposed Nimbus Retail Group storage architecture. The final implementation record must be updated after the bucket configuration and relevant security controls have been verified.
+These controls should form part of a broader production storage-security strategy. For a production deployment, Nimbus Retail Group should also assess:
 
-Until that verification is complete, S3 encryption, versioning, and access-control settings should be treated as design requirements rather than confirmed prototype results.
+- S3 Block Public Access settings.
+- Bucket policies and access permissions.
+- IAM policies governing access to stored objects.
+- Whether sensitive data requires additional encryption or key-management controls.
+- S3 Lifecycle policies for managing older object versions and storage costs.
+- Backup, retention, and recovery requirements.
+- Logging and monitoring of relevant data-access activity.
+
+These additional controls are recommendations for the target environment. They should not be represented as implemented unless configuration evidence is collected.
+
+## 6. Implementation Limitations
+
+The prototype was designed to demonstrate core S3 functionality rather than provide a complete production storage platform.
+
+The available evidence does not establish that:
+
+- A formal S3 Lifecycle policy was configured.
+- A customer-managed AWS KMS key was created or used.
+- A complete backup and recovery procedure was tested.
+- A production bucket policy or comprehensive access-control model was implemented.
+- All organisational data was migrated into S3.
+
+These items remain areas for further design, verification, or implementation.
+
+## 7. Outcome
+
+The S3 component successfully demonstrates cloud object storage, the upload of demonstration files, default SSE-S3 encryption, and object versioning. It provides practical evidence of the storage capabilities considered in the Nimbus Retail Group migration proposal while leaving more advanced production controls clearly identified as future work.
