@@ -196,4 +196,7 @@ No AWS credentials, private keys, account identifiers, sensitive infrastructure 
 
 **Documentation:** Markdown
 
+### Figure: 
+Nimbus Retail Group AWS Prototype Architecture. A proof-of-concept implementation demonstrating two Amazon Linux 2023 EC2 web servers running Nginx, an S3 bucket with versioning and SSE-S3 encryption, and IAM-based access controls. Production high-availability and monitoring services are documented separately as proposed enhancements.
+
 **Repository:** `nimbus-retail-aws-cloud-migration`
